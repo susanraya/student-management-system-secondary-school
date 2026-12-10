@@ -5,57 +5,89 @@
 <!-- sdlc:auto:start narrative -->
 ### EPIC-001 · approved · source: planning:EPIC-001
 
-Give admin and office staff secure, role-controlled sign-in and session management; other user roles and the parent/student portal are deferred.
+Gives admin/office staff secure email+password sign-in, with admin control over accounts and enforced session security. Only admin/office-staff accounts exist in this MVP; teacher, parent and student logins and the parent portal are explicitly deferred.
 
-Admin/office staff sign in with email and password. In this Lightweight MVP the only accounts are admin/office staff; teacher, parent and student logins and the parent/student portal are deferred beyond this version. Account access is controllable by an admin, with checkable sign-in/session security outcomes (session expiry, sign-out/deactivation ending sessions, hashed password storage). The login experience must be mobile-responsive.
+Goal: secure access for admin and office staff. Scope for this Lightweight MVP is admin/office-staff accounts only. Access must be admin-controllable (create/edit/deactivate), sessions must expire and sign-out must end access, and passwords must be stored hashed. Login must work on a mobile-responsive web page.
 
 **Related:** US-001, US-002, US-003
 
 ### EPIC-002 · approved · source: planning:EPIC-002
 
-Enable admin/office staff to create, maintain, enrol and search student records, with correction/erasure for GDPR compliance.
+Admin/office staff create and maintain student records and enrol students into year groups and classes, with role-restricted access and correction/erasure to meet UK GDPR / Data Protection Act 2018 obligations for children's data.
 
-Admin/office staff create and maintain student records and enrol students into year groups and classes. Access is role-restricted, and records can be corrected and erased to meet UK GDPR / Data Protection Act 2018 obligations. Assumption: internal operations tool only -- no fees, tuition or payment/billing features in scope. Assumption: CSV/Excel bulk import/export is deferred beyond this Lightweight MVP; records are maintained individually.
+Goal: student records and enrolment management. Explicit assumptions: this is an internal operations tool only (no fees, tuition or payment/billing features); CSV/Excel bulk import/export is deferred beyond this Lightweight MVP, so records are maintained individually.
 
 **Related:** US-004, US-005, US-006, US-007
 
 ### EPIC-003 · approved · source: planning:EPIC-003
 
-Let admin/office staff manually build and maintain class timetables using subject/teacher/room/period reference data, with clash warnings.
+Admin/office staff build class timetables by hand, assigning subjects, teachers, rooms and periods to classes, with clash warnings to avoid double-booking.
 
-Admin/office staff build class timetables by hand, assigning subjects, teachers, rooms and periods to classes. Assumption: timetables are created manually; the system does not auto-generate or optimise timetables. Teachers and rooms are reference data maintained by admin so they can be assigned on the timetable.
+Goal: manual class timetable building. Explicit assumption: timetables are created manually; the system does not auto-generate or optimise timetables. Teachers and rooms are reference data maintained by admin for assignment on the timetable.
 
 **Related:** US-008, US-009, US-010
 
 ### EPIC-004 · approved · source: planning:EPIC-004
 
-Allow admin/office staff to record per-session attendance status and view per-student attendance summaries.
+Attendance is recorded per class/lesson session with present/absent/late status, and can be summarised per student.
 
-Attendance is recorded per class/lesson session with a status of present, absent or late, and can be summarised per student. Assumption: in this Lightweight MVP attendance is recorded by admin/office staff via the admin dashboard; teacher self-service entry is deferred with the teacher login. Assumption: no biometric or card-swipe hardware. Assumption: email absence alerts are deferred beyond this version.
+Goal: per-session attendance recording. Explicit assumptions: attendance is entered by admin/office staff via the admin dashboard in this MVP (teacher self-service entry deferred with teacher login); no biometric/card-swipe hardware; email absence alerts are deferred beyond this version.
 
 **Related:** US-011, US-012
 
 ### EPIC-005 · approved · source: planning:EPIC-005
 
-Enable admin/office staff to enter and view per-subject, per-term student grades validated against the grading scheme.
+Grades are entered against subjects for students per term using the admin-configured grading scheme, and can be viewed per student.
 
-Grades are entered against subjects for students per term, using the admin-configured grading scheme. Assumption: in this Lightweight MVP grades are entered by admin/office staff via the admin dashboard; teacher self-service entry is deferred with the teacher login. Assumption: PDF per-term report cards and report-availability email notifications are deferred beyond this version; grades are entered and viewed in the application.
+Goal: grade entry against subjects. Explicit assumptions: grades are entered by admin/office staff via the admin dashboard in this MVP (teacher self-service entry deferred with teacher login); PDF per-term report cards and report-availability email notifications are deferred beyond this version, so grades are entered and viewed in-application.
 
 **Related:** US-013, US-014
 
 ### EPIC-006 · approved · source: planning:EPIC-006
 
-Let an administrator configure the school-wide grading scheme that grade entry validates against.
+An administrator configures the school-wide grading scheme that grade entry validates against.
 
-An administrator configures the grading scheme (the set of allowed grades/marks) that grade entry validates against. Assumption: the grading scheme is configurable by admin and applies school-wide for the MVP.
+Goal: admin-configurable grading scheme. Explicit assumption: the grading scheme is configurable by admin and applies school-wide for the MVP.
 
 **Related:** US-015
 
 ### EPIC-007 · approved · source: planning:EPIC-007
 
-Provide a mobile-responsive admin dashboard giving staff a single navigable entry point to timetable, attendance and grade management.
+A mobile-responsive admin dashboard gives admin/office staff a single place to reach timetable, attendance and grade management.
 
-A mobile-responsive admin dashboard gives admin/office staff a single place to reach timetable, attendance and grade management. Assumption: the application is delivered as a mobile-responsive web app; native mobile apps are out of scope.
+Goal: admin dashboard for timetable, attendance and grades. Explicit assumption: the application is delivered as a mobile-responsive web app; native mobile apps are out of scope.
 
 **Related:** US-016, US-017
+
+### SPRINT-1 · approved · source: planning:Sprint 1
+
+First of four 20-point sprints in the approved v1 plan. Goal: get auth, the core student record, timetable reference data and the grading scheme in place.
+
+Plan v1, Sprint 1, capacity 20. Goal text: 'Auth, core student record, timetable reference data and grading scheme in place.' Related story ids are inferred by matching this goal wording to story titles (US-001 sign-in, US-004 student record, US-008 reference data, US-015 grading scheme); the input's item list does not explicitly tag items with a sprint number, so this mapping should be confirmed.
+
+**Related:** EPIC-001, US-001, EPIC-002, US-004, EPIC-003, US-008, EPIC-006, US-015
+
+### SPRINT-2 · approved · source: planning:Sprint 2
+
+Second sprint in the approved v1 plan. Goal: staff account lifecycle, session controls, enrolment, search and GDPR correction/erasure.
+
+Plan v1, Sprint 2, capacity 20. Goal text: 'Staff account lifecycle, session controls, enrolment, search and GDPR correction/erasure.' Related story ids (US-002 account lifecycle, US-003 session controls, US-005 enrolment, US-006 search, US-007 GDPR correction/erasure) are inferred from goal wording matching story titles; not an explicit sprint-assignment field in the input.
+
+**Related:** US-002, US-003, US-005, US-006, US-007
+
+### SPRINT-3 · approved · source: planning:Sprint 3
+
+Third sprint in the approved v1 plan. Goal: manual class timetable with clash warnings, and grade entry against the scheme.
+
+Plan v1, Sprint 3, capacity 20. Goal text: 'Manual class timetable with clash warnings, and grade entry against the scheme.' Includes US-009's four sub-tasks (US-009-T1 data model/migration, US-009-T2 lesson assignment endpoints, US-009-T3 timetable retrieval endpoint, US-009-T4 timetable grid UI) per the plan item list. Related story ids inferred from goal wording matching story titles; not an explicit sprint-assignment field in the input.
+
+**Related:** US-009, US-010, US-013
+
+### SPRINT-4 · approved · source: planning:Sprint 4
+
+Fourth sprint in the approved v1 plan. Goal: attendance recording and summaries, grade viewing, and the mobile-responsive dashboard.
+
+Plan v1, Sprint 4, capacity 20. Goal text: 'Attendance recording and summaries, grade viewing, and the mobile-responsive dashboard.' Related story ids inferred from goal wording matching story titles; not an explicit sprint-assignment field in the input.
+
+**Related:** US-011, US-012, US-014, US-016, US-017
 <!-- sdlc:auto:end narrative -->
