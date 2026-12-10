@@ -2,6 +2,783 @@
 openapi: 3.1.0
 info:
   title: Student management system secondary school
-  version: architecture-v0
+  version: architecture-v1
   description: Designed API from the approved architecture (not extracted from code).
-paths: {}
+paths:
+  /attendance/sessions:
+    post:
+      summary: Create or open an attendance session for a lesson on a date and record
+        each student's status (AC-022, AC-023).
+      description: Create or open an attendance session for a lesson on a date and
+        record each student's status (AC-022, AC-023).
+      operationId: post_attendance_sessions
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{ lesson_id, session_date, records: [{ student_id, status
+                }] }'
+      responses:
+        '200':
+          description: '{ id, lesson_id, records }'
+      security:
+      - bearerAuth: []
+  /auth/login:
+    post:
+      summary: Sign in with email and password; returns an opaque session token in
+        the body. Generic error on failure that does not rev
+      description: Sign in with email and password; returns an opaque session token
+        in the body. Generic error on failure that does not reveal whether the email
+        exists (AC-001, AC-002, NFR-003).
+      operationId: post_auth_login
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{ email, password }'
+      responses:
+        '200':
+          description: '{ token, user: { id, name, role }, expires_at }'
+  /auth/logout:
+    post:
+      summary: Revoke the current session so protected pages require re-sign-in (AC-006,
+        NFR-002).
+      description: Revoke the current session so protected pages require re-sign-in
+        (AC-006, NFR-002).
+      operationId: post_auth_logout
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: empty
+      responses:
+        '200':
+          description: 204 No Content
+      security:
+      - bearerAuth: []
+  /auth/me:
+    get:
+      summary: Return the current authenticated staff user; 401 if the session is
+        expired or revoked (AC-007).
+      description: Return the current authenticated staff user; 401 if the session
+        is expired or revoked (AC-007).
+      operationId: get_auth_me
+      parameters: []
+      responses:
+        '200':
+          description: '{ id, name, role }'
+      security:
+      - bearerAuth: []
+  /auth/set-password:
+    post:
+      summary: 'First-login flow: set a password using a one-time setup token (AC-004).'
+      description: 'First-login flow: set a password using a one-time setup token
+        (AC-004).'
+      operationId: post_auth_set_password
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{ setup_token, new_password }'
+      responses:
+        '200':
+          description: 204 No Content
+  /classes/{id}/roster:
+    get:
+      summary: List students enrolled in a class (AC-011, AC-012).
+      description: List students enrolled in a class (AC-011, AC-012).
+      operationId: get_classes_id_roster
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: '{ items: [student] }'
+      security:
+      - bearerAuth: []
+  /classes/{id}/timetable:
+    get:
+      summary: View a class's weekly timetable (AC-019).
+      description: View a class's weekly timetable (AC-019).
+      operationId: get_classes_id_timetable
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: '{ lessons: [lesson] }'
+      security:
+      - bearerAuth: []
+  /enrollments/{id}:
+    delete:
+      summary: Remove a student from a class roster (AC-012).
+      description: Remove a student from a class roster (AC-012).
+      operationId: delete_enrollments_id
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 204 No Content
+      security:
+      - bearerAuth: []
+  /grades:
+    post:
+      summary: Record or update a grade for a student, subject and term, validated
+        against the scheme; 422 with valid values if not all
+      description: Record or update a grade for a student, subject and term, validated
+        against the scheme; 422 with valid values if not allowed (AC-025, AC-026,
+        AC-027).
+      operationId: post_grades
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{ student_id, subject_id, term_id, value }'
+      responses:
+        '200':
+          description: '{ id, ...grade } or 422 { allowed_values }'
+      security:
+      - bearerAuth: []
+  /grading-scheme:
+    get:
+      summary: Return the active grading scheme's allowed values (AC-029).
+      description: Return the active grading scheme's allowed values (AC-029).
+      operationId: get_grading_scheme
+      parameters: []
+      responses:
+        '200':
+          description: '{ id, name, allowed_values, is_active }'
+      security:
+      - bearerAuth: []
+    put:
+      summary: Admin defines/edits the set of valid grade values; used to validate
+        later grade entry (AC-029, AC-030).
+      description: Admin defines/edits the set of valid grade values; used to validate
+        later grade entry (AC-029, AC-030).
+      operationId: put_grading_scheme
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{ name, allowed_values }'
+      responses:
+        '200':
+          description: '{ id, name, allowed_values, is_active }'
+      security:
+      - bearerAuth: []
+  /staff:
+    post:
+      summary: Admin creates a staff account with name, email and role; issues a set-password
+        flow (AC-004).
+      description: Admin creates a staff account with name, email and role; issues
+        a set-password flow (AC-004).
+      operationId: post_staff
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{ name, email, role }'
+      responses:
+        '200':
+          description: '{ id, name, email, role, is_active }'
+      security:
+      - bearerAuth: []
+  /staff/{id}:
+    patch:
+      summary: Admin edits or deactivates a staff account; deactivation revokes active
+        sessions (AC-005, NFR-002).
+      description: Admin edits or deactivates a staff account; deactivation revokes
+        active sessions (AC-005, NFR-002).
+      operationId: patch_staff_id
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{ name?, role?, is_active? }'
+      responses:
+        '200':
+          description: '{ id, name, email, role, is_active }'
+      security:
+      - bearerAuth: []
+  /students:
+    get:
+      summary: List and search students by name or year group; admin/office only (AC-013,
+        AC-016, NFR-004).
+      description: List and search students by name or year group; admin/office only
+        (AC-013, AC-016, NFR-004).
+      operationId: get_students
+      parameters: []
+      responses:
+        '200':
+          description: '{ items: [student], total }'
+      security:
+      - bearerAuth: []
+    post:
+      summary: Create a student record; required fields validated (AC-008, AC-010).
+      description: Create a student record; required fields validated (AC-008, AC-010).
+      operationId: post_students
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{ first_name, last_name, date_of_birth, year_group, contact_email?,
+                contact_phone?, address? }'
+      responses:
+        '200':
+          description: '{ id, ...student }'
+      security:
+      - bearerAuth: []
+  /students/{id}:
+    get:
+      summary: Open a student record (AC-009).
+      description: Open a student record (AC-009).
+      operationId: get_students_id
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: '{ id, ...student }'
+      security:
+      - bearerAuth: []
+    patch:
+      summary: Correct/update a student's details across the system (AC-009, AC-014).
+      description: Correct/update a student's details across the system (AC-009, AC-014).
+      operationId: patch_students_id
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{ any editable field }'
+      responses:
+        '200':
+          description: '{ id, ...student }'
+      security:
+      - bearerAuth: []
+    delete:
+      summary: Erase a student's record and cascade personal data for UK GDPR erasure
+        (AC-015, NFR-005). Admin only.
+      description: Erase a student's record and cascade personal data for UK GDPR
+        erasure (AC-015, NFR-005). Admin only.
+      operationId: delete_students_id
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 204 No Content
+      security:
+      - bearerAuth: []
+  /students/{id}/attendance-summary:
+    get:
+      summary: Counts of present, absent and late sessions for a student (AC-024).
+      description: Counts of present, absent and late sessions for a student (AC-024).
+      operationId: get_students_id_attendance_summary
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: '{ present, absent, late }'
+      security:
+      - bearerAuth: []
+  /students/{id}/enrollments:
+    post:
+      summary: Enrol a student into a class roster (AC-011).
+      description: Enrol a student into a class roster (AC-011).
+      operationId: post_students_id_enrollments
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{ class_id }'
+      responses:
+        '200':
+          description: '{ id, student_id, class_id }'
+      security:
+      - bearerAuth: []
+  /students/{id}/grades:
+    get:
+      summary: View a student's grades per subject for a term (AC-028).
+      description: View a student's grades per subject for a term (AC-028).
+      operationId: get_students_id_grades
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: '{ items: [{ subject, value }] }'
+      security:
+      - bearerAuth: []
+  /subjects:
+    post:
+      summary: Create a subject (also /rooms, /teachers, /periods with the same shape)
+        as timetable building blocks (AC-017).
+      description: Create a subject (also /rooms, /teachers, /periods with the same
+        shape) as timetable building blocks (AC-017).
+      operationId: post_subjects
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{ name } or period fields'
+      responses:
+        '200':
+          description: '{ id, ... }'
+      security:
+      - bearerAuth: []
+  /subjects/{id}:
+    patch:
+      summary: Edit or remove a subject/room/teacher/period; reflected on next timetable
+        build (AC-018).
+      description: Edit or remove a subject/room/teacher/period; reflected on next
+        timetable build (AC-018).
+      operationId: patch_subjects_id
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{ editable fields }'
+      responses:
+        '200':
+          description: '{ id, ... }'
+      security:
+      - bearerAuth: []
+  /timetable/lessons:
+    post:
+      summary: Assign subject, teacher and room to a class period; returns a clash
+        warning if the teacher or room is already booked unl
+      description: Assign subject, teacher and room to a class period; returns a clash
+        warning if the teacher or room is already booked unless confirm=true (AC-019,
+        AC-021).
+      operationId: post_timetable_lessons
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{ class_id, period_id, subject_id, teacher_id, room_id,
+                confirm? }'
+      responses:
+        '200':
+          description: '{ id, ...lesson } or 409 { clash }'
+      security:
+      - bearerAuth: []
+  /timetable/lessons/{id}:
+    patch:
+      summary: Change a lesson assignment; timetable updates accordingly (AC-020).
+      description: Change a lesson assignment; timetable updates accordingly (AC-020).
+      operationId: patch_timetable_lessons_id
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: '{ subject_id?, teacher_id?, room_id?, confirm? }'
+      responses:
+        '200':
+          description: '{ id, ...lesson }'
+      security:
+      - bearerAuth: []
+    delete:
+      summary: Remove a lesson from a class timetable (AC-020).
+      description: Remove a lesson from a class timetable (AC-020).
+      operationId: delete_timetable_lessons_id
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 204 No Content
+      security:
+      - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    staff_users:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        password_hash:
+          type: string
+        is_active:
+          type: boolean
+        password_setup_token:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - name
+      - email
+      - role
+      - is_active
+      - created_at
+    sessions:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        token_hash:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+        revoked_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - user_id
+      - token_hash
+      - created_at
+      - expires_at
+    students:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        first_name:
+          type: string
+        last_name:
+          type: string
+        date_of_birth:
+          type: string
+          format: date
+        year_group:
+          type: string
+        contact_email:
+          type: string
+        contact_phone:
+          type: string
+        address:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - first_name
+      - last_name
+      - date_of_birth
+      - year_group
+      - created_at
+    subjects:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
+    teachers:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
+    rooms:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+      required:
+      - id
+      - name
+    periods:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        day_of_week:
+          type: integer
+        label:
+          type: string
+        start_time:
+          type: string
+        end_time:
+          type: string
+      required:
+      - id
+      - day_of_week
+      - label
+      - start_time
+      - end_time
+    classes:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        year_group:
+          type: string
+      required:
+      - id
+      - name
+      - year_group
+    enrollments:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        student_id:
+          type: string
+          format: uuid
+        class_id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - student_id
+      - class_id
+      - created_at
+    timetable_lessons:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        class_id:
+          type: string
+          format: uuid
+        period_id:
+          type: string
+          format: uuid
+        subject_id:
+          type: string
+          format: uuid
+        teacher_id:
+          type: string
+          format: uuid
+        room_id:
+          type: string
+          format: uuid
+      required:
+      - id
+      - class_id
+      - period_id
+      - subject_id
+      - teacher_id
+      - room_id
+    attendance_sessions:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        lesson_id:
+          type: string
+          format: uuid
+        session_date:
+          type: string
+          format: date
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - lesson_id
+      - session_date
+      - created_at
+    attendance_records:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        attendance_session_id:
+          type: string
+          format: uuid
+        student_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+      required:
+      - id
+      - attendance_session_id
+      - student_id
+      - status
+    terms:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+      required:
+      - id
+      - name
+      - start_date
+      - end_date
+    grading_schemes:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        allowed_values:
+          type: string
+        is_active:
+          type: boolean
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - name
+      - allowed_values
+      - is_active
+      - updated_at
+    grades:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        student_id:
+          type: string
+          format: uuid
+        subject_id:
+          type: string
+          format: uuid
+        term_id:
+          type: string
+          format: uuid
+        value:
+          type: string
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - student_id
+      - subject_id
+      - term_id
+      - value
+      - updated_at
